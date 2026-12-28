@@ -58,4 +58,3 @@ namespace CStat.Controllers
         }
     }
 }
-

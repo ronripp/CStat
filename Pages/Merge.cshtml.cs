@@ -44,6 +44,9 @@ namespace CStat.Pages
                 case 3:
                     Church = _ctx.Church.AsNoTracking().OrderBy(p => p.Name).ToList();
                     break;
+                case 4:
+                    People = _ctx.Person.Include(p => p.Address).AsNoTracking().OrderBy(p => p.FirstName).ToList();
+                    break;
             }
 
             //id = 3025;
@@ -162,6 +165,7 @@ namespace CStat.Pages
                 switch (cmd)
                 {
                     case 1:
+                    case 4:
                         return MergeToPerson(fromIdxList, toIdx);
                     case 2:
                         return MergeToAddress(fromIdxList, toIdx);

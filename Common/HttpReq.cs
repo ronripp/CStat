@@ -103,7 +103,9 @@ namespace CStat.Common
             {
                 gLog.Log("HttpReq:Send e=" + e.Message);
                 responseStr = "";
-                return new HttpWebResponse();
+                WebResponse webResp = _request.GetResponse();
+                return (HttpWebResponse)webResp;
+                //RJR TBD DETERMINE return new HttpWebResponse();
             }
         }
     }

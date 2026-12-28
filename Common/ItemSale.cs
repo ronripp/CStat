@@ -73,10 +73,9 @@ namespace CStat.Common
                         client.DefaultRequestHeaders.Add("Accept-Encoding", "gzip, deflate, br");
                         client.DefaultRequestHeaders.Add("Accept-Language", "en-US,en;q=0.9");
                         client.DefaultRequestHeaders.TryAddWithoutValidation("Content-Type", "application/json");
-                        ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
-                        System.Net.ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
-
-                        pageStr = await client.GetStringAsync(url);
+                        //RJR TBD FIND REPLACEMENT HttpClient.ServerCertificateValidationCallback = delegate { return true; };
+                        //RJR TBD FIND REPLACEMENT System.Net.ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
+                         pageStr = await client.GetStringAsync(url);
                     }
                 }
                 else
@@ -114,9 +113,8 @@ namespace CStat.Common
 
                         client.DefaultRequestHeaders.TryAddWithoutValidation("Content-Type", "application/json");
 
-                        ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
-                        System.Net.ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
-
+                        //RJR TBD FIND REPLACEMENT ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
+                        //RJR TBD FIND REPLACEMENT System.Net.ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
                         return await client.GetStringAsync(url);
                     }
 

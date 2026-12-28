@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -31,6 +32,8 @@ namespace CStat.Common
         {
             public Person person { get; set; }
             public Church church { get; set; }
+            public int addressId { get; set; }
+            public string email { get; set; }
         }
 
         public enum CmdAction
@@ -261,6 +264,7 @@ namespace CStat.Common
             {"doc", new Tuple<CmdSource, bool>(CmdSource.DOC, false) },
             {"manual", new Tuple<CmdSource, bool>(CmdSource.DOC, false) },
             {"document", new Tuple<CmdSource, bool>(CmdSource.DOC, false) },
+            {"camp_rules", new Tuple<CmdSource, bool>(CmdSource.DOC, false) },
             {"file", new Tuple<CmdSource, bool>(CmdSource.DOC, false) },
             {"meeting", new Tuple<CmdSource, bool>(CmdSource.MMS, false) },
             {"minutes", new Tuple<CmdSource, bool>(CmdSource.MMS, false) },
@@ -313,7 +317,8 @@ namespace CStat.Common
             {"phone_list", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
             {"people_list", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
             {"mailing_list", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
-            {"mailing", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"mailing", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
+            {"mailings", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
 
             {"email_list", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
             {"email_address", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
@@ -580,7 +585,8 @@ namespace CStat.Common
                            .Replace("spread sheet", "spread-sheet")
                            .Replace("tax exempt", "tax-exempt")
                            .Replace("tax exemption", "tax-exempt")
-                           .Replace("we need", "we_need");
+                           .Replace("we need", "we_need")
+                           .Replace("camp rules", "camp_rules");
            
             return new List<string>(cmdStr.Split(new char[] { ' ', '\n', ',', ';' })).Select(w => w.Trim()).ToList();
         }
@@ -1872,20 +1878,22 @@ namespace CStat.Common
                         case "campers":
                         case "people":
                             EMailTitle = "Contact Full List";
-                            people = _context.Person.Include(p => p.Address).ToList();
+                            people = _context.Person.Include(p => p.Address).Include(p => p.Church).ToList();
                             break;
                         case "mailing_list":
                         case "mailing":
+                        case "mailings":
                             MailingOnly = true;
                             EMailTitle = "Contact Mailing List";
                             showEMail = showPhone = showAttr = false;
-                            people = _context.Person.Include(p => p.Address).ToList();
+                            people = _context.Person.Include(p => p.Address).OrderBy(p => p.Address.Id).ToList();
                             break;
                         case "email_list":
+                        case "emails":
                             EMailOnly = true;
                             EMailTitle = "Contact EMail Addresses";
                             showAdr = showPhone = showAttr = false;
-                            people = _context.Person.Include(p => p.Address).ToList();
+                            people = _context.Person.Include(p => p.Address).Where(p => !string.IsNullOrEmpty(p.Email)).OrderBy(p => p.Email).ToList();
                             break;
                         default:
                             break;
@@ -1920,13 +1928,22 @@ namespace CStat.Common
 
             if ((people?.Count ?? 0) > 0)
             {
+                List<PCh> apeople = new List<PCh>();
+
                 if (MailingOnly)
                     people = GetMailingListPeople(people);
 
                 int NumPeople = people.Count;
                 var ssType = CSSpreadSheet.GetSSType((int)_cmdFormat);
-                if ((NumPeople > 10) || (ssType == CSSpreadSheet.SSType.CSV) || (ssType == CSSpreadSheet.SSType.EXCEL))
+                bool isSpreadSheet = (ssType == CSSpreadSheet.SSType.CSV) || (ssType == CSSpreadSheet.SSType.EXCEL);
+                if ((NumPeople > 10) || isSpreadSheet)
                 {
+                    if (!isSpreadSheet)
+                    {
+                        ssType = CSSpreadSheet.SSType.EXCEL;
+                        _cmdFormat = CmdFormat.EXCEL;
+                    }
+
                     try
                     {
                         bool isOnly = EMailOnly || PhoneOnly || MailingOnly;
@@ -1959,13 +1976,39 @@ namespace CStat.Common
                             List<PCh> pchs = new List<PCh>();
                             foreach (var p in people)
                             {
+                                //Debug.WriteLine("People " + p.FirstName + " " + p.LastName + " ChurchID=" + p.ChurchId + " Church:" + ((p.Church != null) ? p.Church.Name : "---"));
                                 Church c;
                                 c = (p.Church == null) ?
                                       new Church { Name = "", Affiliation = "ICCOC", Id = 0 }
                                     : new Church { Name = p.Church.Name, Affiliation = p.Church.Affiliation, Id = p.Church.Id, MembershipStatus=p.Church.MembershipStatus };
-                                pchs.Add(new PCh { person = p, church = c });
+                                pchs.Add(new PCh { person = p, church = c, addressId = (p.AddressId.HasValue ? p.AddressId.Value : -1), email = p.Email });
                             }
-                            var apeople = pchs.OrderBy(p => p.person.LastName).ThenBy(p => p.person.FirstName);
+
+                            apeople = new List<PCh>();
+                            if (EMailOnly)
+                            {
+                                List<PCh> asame = new List<PCh>();
+                                List<PCh> rpeople = pchs.OrderBy(p => p.email).ToList();
+                                string curEMail = "@~None";
+                                PCh pch = null;
+                                for (int i = 0; i < rpeople.Count(); ++i)
+                                {
+                                    pch = rpeople[i];
+                                    if (!curEMail.Equals(pch.email, StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        if (asame.Count > 0)
+                                        {
+                                            apeople.Add(AddBestEMail(asame));
+                                            asame.Clear();
+                                        }
+                                        curEMail = pch.email;
+                                    }
+                                    asame.Add(pch);
+                                }
+                                apeople.Add(AddBestEMail(asame));
+                            }
+                            else
+                                apeople = pchs.OrderBy(p => p.person.LastName, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.person.FirstName, StringComparer.OrdinalIgnoreCase).ToList();
 
                             foreach (var pc in apeople)
                             {
@@ -1975,7 +2018,8 @@ namespace CStat.Common
                                 var ln = p.LastName;
                                 var a = p?.Address;
 
-                                string cn = (a.Id != 0) ? c.Name : "???";
+                                string cn = c.Name ?? "???";
+                                //Debug.WriteLine("PCH cn = " + cn);
 
                                 if (MailingOnly)
                                 {
@@ -1989,26 +2033,34 @@ namespace CStat.Common
                                     continue;
                                 }
 
-                                var eMail = !string.IsNullOrEmpty(p.Email) ? p.Email : "";
+                                var eMail = !string.IsNullOrEmpty(p?.Email) ? p.Email : "";
                                 if (EMailOnly)
                                 {
-                                    if (!String.IsNullOrEmpty(eMail.Trim()))
-                                        ssh.AddRow(fn, ln, eMail);
+                                    if (!String.IsNullOrEmpty(eMail))
+                                    {
+                                        eMail = eMail.Trim();
+                                        if (!String.IsNullOrEmpty(eMail))
+                                            ssh.AddRow(fn, ln, eMail);
+                                    }
                                     continue;
                                 }
 
-                                var phone = Person.GetAllPhones(p, "");
+                                var phone =  Person.GetAllPhones(p, "") ;
                                 if (PhoneOnly)
                                 {
-                                    if (!String.IsNullOrEmpty(phone.Trim()))
-                                        ssh.AddRow(fn, ln, phone);
+                                    if (!String.IsNullOrEmpty(phone))
+                                    {
+                                        phone = phone.Trim();
+                                        if (!String.IsNullOrEmpty(phone))
+                                            ssh.AddRow(fn, ln, phone);
+                                    }
                                     continue;
                                 }
 
                                 var gender = Person.GetGender(p);
                                 var dob = Person.GetDOB(p);
                                 var serve = Person.GetRoleStr(p) + Person.GetSkillStr(p);
-                                ssh.AddRow(fn, ln, gender, dob, serve, Address.GetStreet(a), Address.GetTown(a), Address.GetState(a), Address.GetZip(a), phone, eMail, c.Name);
+                                ssh.AddRow(fn, ln, gender, dob, serve, Address.GetStreet(a), Address.GetTown(a), Address.GetState(a), Address.GetZip(a), phone, eMail, cn);
                             }
                         }
 
@@ -2048,6 +2100,73 @@ namespace CStat.Common
                 }
             }
             return result.Trim();
+        }
+        public static PCh AddBestEMail(List<PCh> same)
+        {
+            if (same.Count == 1)
+                return same[0];
+            PCh fam = same.FirstOrDefault(p => p.person.FirstName.Equals("Family", StringComparison.OrdinalIgnoreCase));
+            if (fam != null)
+                return fam;
+
+            string s1 = same[0].email.Substring(0, 1);
+            string s2 = same[0].email.Substring(0, 2);
+            string s3 = same[0].email.Substring(0, 3);
+            int s1Idx = -1;
+            int s2Idx = -1;
+            int s3Idx = -1;
+
+            if (s1 == null || s2 == null || s3 == null)
+                return same[0];
+
+            for (int i = 0; i < same.Count; ++i)
+            {
+                var pch = same[i];
+
+                if (s1Idx == -1 && pch.person.FirstName.StartsWith(s1, StringComparison.OrdinalIgnoreCase))
+                    s1Idx = i;
+                if (s2Idx == -1 && pch.person.FirstName.StartsWith(s2, StringComparison.OrdinalIgnoreCase))
+                    s2Idx = i;
+                if (s3Idx == -1 && pch.person.FirstName.StartsWith(s3, StringComparison.OrdinalIgnoreCase))
+                    s3Idx = i;
+            }
+
+            if (s3Idx != -1)
+                return same[s3Idx]; // first 3 letters in email are first 3 letters in first name
+            if (s2Idx != -1)
+                return same[s2Idx]; // first 2 letters in email are first 2 letters in first name
+            if (s1Idx != -1)
+                return same[s1Idx]; // // first letter in email is first letter in first name
+
+            return same[0];
+        }
+        public static PCh AddBestMailing(List<PCh> same)
+        {
+            if (same.Count == 1)
+                return same[0];
+            PCh fam = same.FirstOrDefault(p => p.person.FirstName.Equals("Family", StringComparison.OrdinalIgnoreCase));
+            if (fam != null)
+                return fam;
+
+            // Check for a common Last Name and if so, make it Family
+            var grps = same.GroupBy(p => p.person.LastName.ToLowerInvariant());
+            foreach (var grp in grps)
+            {
+                if (grp.Count() > 1)
+                {
+                    PCh pch = grp.FirstOrDefault();
+                    pch.person.FirstName = "Family";
+                    return pch;
+                }
+            }
+
+            for (int i = 0; i < same.Count; ++i)
+            {
+                var pch = same[i];
+                if (!pch.person.Pg1PersonId.HasValue && !pch.person.Pg2PersonId.HasValue)
+                    return pch; // possibly not a child camper
+            }
+            return same[0];
         }
 
         private static List<Person> GetMailingListPeople(List<Person> raw)
@@ -2766,7 +2885,6 @@ namespace CStat.Common
             }
             else
             {
-                bool IsMemb = false;
                 string filter = "";
                 if (words.Contains("metro"))
                 {
@@ -3199,6 +3317,19 @@ namespace CStat.Common
         {
             if (_cmdSrc == CmdSource.DOC)
             {
+                if (words.IndexOf("camp_rules") != -1)
+                    return EMailDropBoxFile(_config, _userManager, _curUser, "/Manuals & Procedures/Camp Role Manuals/Camp Rules 2018.pdf");
+                if (words.IndexOf("swat") != -1)
+                    return EMailDropBoxFile(_config, _userManager, _curUser, "/Manuals & Procedures/Camp Role Manuals/CCA SWAT Manual 2025.pdf");
+                if ((words.IndexOf("deans") != -1) || (words.IndexOf("dean") != -1))
+                    return EMailDropBoxFile(_config, _userManager, _curUser, "/Manuals & Procedures/Camp Role Manuals/Dean Manual - 2019.pdf");
+                if (words.IndexOf("faculty") != -1 && (words.IndexOf("junior") != -1 || words.IndexOf("jr") != -1 || words.IndexOf("jr.") != -1) )
+                    return EMailDropBoxFile(_config, _userManager, _curUser, "/Manuals & Procedures/Camp Role Manuals/Junior Faculty Manual - 2019.pdf");
+                if (words.IndexOf("faculty") != -1)
+                    return EMailDropBoxFile(_config, _userManager, _curUser, "/Manuals & Procedures/Camp Role Manuals/CCA Faculty Manual 2025.pdf");
+                if ((words.IndexOf("nursing") != -1) || (words.IndexOf("nurse") != -1) || (words.IndexOf("nurses") != -1))
+                    return EMailDropBoxFile(_config, _userManager, _curUser, "/Manuals & Procedures/Camp Role Manuals/CCA Nursing Manual 2025.pdf");
+
                 if (_cmdDescList.Count > 0)
                 {
                     var dbox = GetDropBox();
@@ -3249,7 +3380,12 @@ namespace CStat.Common
                     }
                     return report;
                 }
-                return "Not performed.";
+                else
+                {
+
+
+                    return "Not performed.";
+                }
             }
             else if (_cmdSrc == CmdSource.REQ)
             {

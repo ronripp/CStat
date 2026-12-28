@@ -263,6 +263,7 @@ namespace CStat.Common
                     //readClient.AuthenticationMechanisms.Remove("XOAUTH2");
                     //readClient.Authenticate(credentials, cancel.Token);
 
+                    //RJR TBD readClient.ServerCertificateValidationCallback = (s, c, h, e) => true;
                     readClient.SslProtocols = System.Security.Authentication.SslProtocols.Tls;
                     readClient.Connect(Server, Port, SecureSocketOptions.SslOnConnect);
                     readClient.AuthenticationMechanisms.Remove("XOAUTH2");

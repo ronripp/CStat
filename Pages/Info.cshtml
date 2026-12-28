@@ -119,8 +119,10 @@
     </div>
 
     <div id="userSel10">
-        <button class="usBtn" onclick="showMenu(11)">How To ... SOPs</button>
+        <button class="usBtn" onclick="showMenu(11)">How To : Manuals & SOPs</button>
         <button class="usBtn" onclick="window.location.href='Events/Index'">Events Status/Planner</button>
+        @if (Model.IsFull)
+        {<button class="usBtn" onclick="window.location.href='MeetMins';">Meeting Minutes</button>}
         @if (Model.IsFull)
         {<button class="usBtn" onclick="openFileShare('/Corporate/By-Laws, IDs & Docs', 'CCA Vital IDs.pdf')">CCA IDs ...</button>}
         @if (Model.IsFull)
@@ -130,19 +132,19 @@
         <button class="usBtn" onclick="location.href='Required.html'">Required By Law...</button>
         <button class="usBtn" onclick="showMenu(12)">Forms/Docs/Manuals</button>
         <button class="usBtn" onclick="window.location.href='Churches/Index'" )">Churches ...</button>
-        @if (Model.IsAdmin)
-        {<button class="usBtn" onclick="window.location.href='Merge'">Records Management</button>}
         <button class="usBtn" onclick="window.open('https://www.ccacamp.com')">CCA Web Site</button>
         @if (Model.IsFull)
-        {<button class="usBtn" onclick="window.location.href='MeetMins';">Meeting Minutes</button>}
-        @if (Model.IsFull)
         {<button class="usBtn" onclick="window.location.href='Docs';">Drop Box</button>}
+        @if (Model.IsAdmin)
+        {<button class="usBtn" onclick="window.location.href='Merge'">Advanced Tools</button>}
     </div>
 
     <div id="userSel11" style="display:none">
-        <button class="usSubBtn" onclick="openFileShare('/Manuals & Procedures/Role Manuals', 'Dean Manual - 2019.pdf')"><b>Dean</b></button>
-        <button class="usSubBtn" onclick="openFileShare('/Manuals & Procedures/Role Manuals', 'SWAT Manual - 2019.pdf')"><b>SWAT</b></button>
-        <button class="usSubBtn" onclick="openFileShare('/Manuals & Procedures/Operation Manuals', 'CCA Nursing Manual 2021.docx')"><b>Nursing Manual</b></button>
+        <button class="usSubBtn" onclick="openFileShare('/Manuals & Procedures/Camp Role Manuals', 'Camp Rules 2018.pdf')"><b>Camp Rules Manual (2018)</b></button>
+        <button class="usSubBtn" onclick="openFileShare('/Manuals & Procedures/Camp Role Manuals', 'Dean Manual - 2019.pdf')"><b>Dean's Manual (2019)</b></button>
+        <button class="usSubBtn" onclick="openFileShare('/Manuals & Procedures/Camp Role Manuals', 'CCA SWAT Manual 2025.pdf')"><b>SWAT Manual (2025)</b></button>
+        <button class="usSubBtn" onclick="openFileShare('/Manuals & Procedures/Camp Role Manuals', 'CCA Faculty Manual 2025.pdf')"><b>Faculty Manual (2025)</b></button>
+        <button class="usSubBtn" onclick="openFileShare('/Manuals & Procedures/Camp Role Manuals', 'CCA Nursing Manual 2025.pdf')"><b>Nursing Manual (2025)</b></button>
         <button class="usSubBtn" onclick="openFileShare('/Manuals & Procedures/Operation Manuals', 'CCA PRN Emergency Medication List.xlsx')"><b>Emergency Medication List</b></button>
 
         <button class="usSubBtn" onclick="openFileShare('/Manuals & Procedures/Operation Manuals', 'SOP-60 Audio Visual Operation.pdf')">use <b>Chapel Audio/Visual</b></button>

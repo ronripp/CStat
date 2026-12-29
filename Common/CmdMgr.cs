@@ -2,7 +2,6 @@
 using CStat.Data;
 using CStat.Models;
 using CStat.Pages;
-using Dropbox.Api.Files;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -3258,7 +3257,7 @@ namespace CStat.Common
         {
             // TBD Handle Hint filtering
 
-            ListFolderResult FldList = dbox.GetFolderList2(fld);
+            CSDropBoxFolderList FldList = dbox.GetFolderList2(fld);
 
             bool NoHints = (hints == null) || (hints.Length == 0);
             if (FldList.Entries.Count > 0)

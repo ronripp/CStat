@@ -1,5 +1,4 @@
 ﻿using CStat.Data;
-using Dropbox.Api.Files;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
@@ -177,7 +176,7 @@ namespace CStat.Common
             _List.Clear();
             var dbox = new CSDropBox(Startup.CSConfig);
             var destPath = "/Corporate/Meeting Minutes";
-            ListFolderResult FldList = dbox.GetFolderList2(destPath);
+            CSDropBoxFolderList FldList = dbox.GetFolderList2(destPath);
 
             if (FldList.Entries.Count > 0)
             {

@@ -264,8 +264,8 @@
                                 <form id="@fid"><input type="hidden" id="@iid" folder="@Model.FolderName" file="@item.Name" onfocusout="updateFileDesc(@idx)" value=""></form>
                             </td>
                             <td>
-                                <span id="@smtid" style="display:inline-block" onclick="toggleTime(@idx, true)">@item.AsFile.ClientModified.ToString("MM/dd/y")</span>
-                                <span id="@lgtid" style="display:none" onclick="toggleTime(@idx, false)">@item.AsFile.ClientModified.ToString()</span>
+                                <span id="@smtid" style="display:inline-block" onclick="toggleTime(@idx, true)">@item.ClientModified.ToString("MM/dd/y")</span>
+                                <span id="@lgtid" style="display:none" onclick="toggleTime(@idx, false)">@item.ClientModified.ToString()</span>
                             </td>
                         </tr>
                         ++idx;

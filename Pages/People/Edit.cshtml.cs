@@ -10,7 +10,6 @@ using CStat.Models;
 using Newtonsoft.Json;
 using static CStat.Models.Person;
 using Microsoft.EntityFrameworkCore;
-using Dropbox.Api.Sharing;
 using System.Diagnostics;
 
 namespace CStat

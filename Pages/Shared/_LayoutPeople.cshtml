@@ -16,6 +16,7 @@
                 <a class="navbar-brand" asp-area="" asp-page="/Index">@ViewData["Title"]</a>
                 <button onclick="addNew()" style="margin-right:10px">Add New</button>
                 <button onclick="findPpl()" style="margin-right:10px" class="btn btn-primary">Find</button>
+                <a onclick="clearFlds()" style="margin-right:10px;padding: 0;padding-bottom:5px;font-size: 2rem">&#9114;</a>
                 <button onclick="history.back()">Back</button>
                 <button class="navbar-toggler" type="button" data-toggle="collapse" data-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
@@ -58,6 +59,10 @@
         function findPpl() {
             findPeople();
         }
+        function clearFlds() {
+            clearFields();
+        }
+
     </script>
 
     @RenderSection("Scripts", required: false)

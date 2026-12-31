@@ -68,6 +68,23 @@
             });
         });
 
+        function clearFields() {
+            $("#zPerson_FirstName").val("");
+            $("#zPerson_LastName").val("");
+            $("#zPerson_Gender").prop('selectedIndex', 0);
+            $("#zPerson_ChurchId").prop('selectedIndex', 0);
+
+            const select = document.getElementById('zPerson_Roles');
+            for (const option of select.options) {
+                option.selected = false;
+            }
+            $("#zPerson_ChurchId").prepend(new Option(" Any ", "-1")).prop('selectedIndex', 0);
+
+            $("button[id^='BtnId']").each(function () {
+                $(this).removeClass("BtnOn").addClass("BtnOff");
+            });
+        }
+
         function findPeople() {
             var resDiv = $("#ResultsDiv");
             resDiv.css("background-color", "#FFFF80");
@@ -127,8 +144,8 @@
                 success: function (response) {
                     if (response.indexOf("ERROR~:") === -1) {
                         var obj = $.parseJSON(response);
-
-                        var strList = "<table class=\"plclass\"><tr style=\"color:#008080\"><th class=\"rp\">Name</th><th class=\"rp\">Addr</th><th class=\"rp\">Phone</th><th>EMail</th></tr>";
+                        var strList = "<b>" + (obj?.length ?? 0) + " People Found.</b>";
+                        strList += "<table class=\"plclass\"><tr style=\"color:#008080\"><th class=\"rp\">Name</th><th class=\"rp\">Addr</th><th class=\"rp\">Phone</th><th>EMail</th></tr>";
                         var NumFound = 0;
                         $.each(obj, function (i, item) {
                             let state = (item.Address.State.length > 2) ? item.Address.State.replace("New York", "NY").replace("Connecticut", "CT") : item.Address.State;

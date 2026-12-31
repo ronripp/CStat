@@ -283,11 +283,13 @@ namespace CStat.Models
     {
         public static readonly Dictionary<string, string> StateDict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
+            {"??", "?"},
+            {"NY", "New York"},
+            {"CT", "Connecticut"},
             {"AL", "Alabama"},
             {"AK", "Alaska"},
             {"AZ", "Arizona"},
             {"AR", "Arkansas"},
-            {"CT", "Connecticut"},
             {"CA", "California"},
             {"CO", "Colorado"},
             {"DE", "Delaware"},
@@ -310,7 +312,6 @@ namespace CStat.Models
             {"MS", "Mississippi"},
             {"MO", "Missouri"},
             {"MT", "Montana"},
-            {"NY", "New York"},
             {"NJ", "New Jersey"},
             {"NE", "Nebraska"},
             {"NV", "Nevada"},
@@ -345,10 +346,10 @@ namespace CStat.Models
             {"AE", "Armed Forces Others"}
         };
 
-        public static string GetStateOptions(string defState="NY")
+        public static string GetStateOptions(string defState="??")
         {
             if (defState == "")
-                defState = "NY";
+                defState = "??";
 
             string ops = "";
             foreach (var kvp in StateDict)
@@ -359,7 +360,7 @@ namespace CStat.Models
                 else
                     ops += "<option value=\"" + kvp.Key + "\" id=\"" + kvp.Value + "\">" + kvp.Value + "</option>\n";
 
-                if ((kvp.Key == "WY") || (kvp.Key == "VI"))
+                if ((kvp.Key == "CT") || (kvp.Key == "WY") || (kvp.Key == "VI"))
                     ops += "<option value=\"\" disabled=\"disabled\" class=\"SelectSeparator\">--------</option>\n";
             }
             return ops;

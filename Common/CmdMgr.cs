@@ -248,8 +248,8 @@ namespace CStat.Common
             {"tax", new Tuple<CmdSource, bool>(CmdSource.CORP, false) },
             {"990", new Tuple<CmdSource, bool>(CmdSource.CORP, false) },
             {"1023", new Tuple<CmdSource, bool>(CmdSource.CORP, false) },
-            {"tax-exempt", new Tuple<CmdSource, bool>(CmdSource.CORP, false) },
-            {"ST-119.1", new Tuple<CmdSource, bool>(CmdSource.CORP, false) },
+            {"tax_exempt", new Tuple<CmdSource, bool>(CmdSource.CORP, false) },
+            {"ST_119.1", new Tuple<CmdSource, bool>(CmdSource.CORP, false) },
             {"inv", new Tuple<CmdSource, bool>(CmdSource.INVENTORY, false) },
             {"?", new Tuple<CmdSource, bool>(CmdSource.QUESTION, false) },
             {"pic", new Tuple<CmdSource, bool>(CmdSource.CAMERA, false) },
@@ -267,11 +267,11 @@ namespace CStat.Common
             {"file", new Tuple<CmdSource, bool>(CmdSource.DOC, false) },
             {"meeting", new Tuple<CmdSource, bool>(CmdSource.MMS, false) },
             {"minutes", new Tuple<CmdSource, bool>(CmdSource.MMS, false) },
-            {"meeting-minutes", new Tuple<CmdSource, bool>(CmdSource.MMS, false) },
+            {"meeting_minutes", new Tuple<CmdSource, bool>(CmdSource.MMS, false) },
             {"mms", new Tuple<CmdSource, bool>(CmdSource.MMS, false) },
             {"mm", new Tuple<CmdSource, bool>(CmdSource.MMS, false) },
             {"bylaws", new Tuple<CmdSource, bool>(CmdSource.BYLAWS, false) },
-            {"by-laws", new Tuple<CmdSource, bool>(CmdSource.BYLAWS, false) },
+            {"by_laws", new Tuple<CmdSource, bool>(CmdSource.BYLAWS, false) },
             {"pics", new Tuple<CmdSource, bool>(CmdSource.CAMERA, true) },
             {"photos", new Tuple<CmdSource, bool>(CmdSource.CAMERA, true) },
             {"shots", new Tuple<CmdSource, bool>(CmdSource.CAMERA, true) },
@@ -290,12 +290,24 @@ namespace CStat.Common
             {"delegates", new Tuple<CmdSource, bool>(CmdSource.TRUSTEE, true) },
             {"director", new Tuple<CmdSource, bool>(CmdSource.TRUSTEE, false) },
             {"directors", new Tuple<CmdSource, bool>(CmdSource.TRUSTEE, true) },
+            {"members", new Tuple<CmdSource, bool>(CmdSource.TRUSTEE, true) },
             {"ec", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
             {"term", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
             {"terms", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
-            {"executive committee", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
-            {"executive board", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
+            {"executive_committee", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
+            {"executive_board", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
+            {"board", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
+            {"officials", new Tuple<CmdSource, bool>(CmdSource.EC, true) },
+            {"elected", new Tuple<CmdSource, bool>(CmdSource.EC, true) },
+            {"officer", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
+            {"officers", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
             {"committee", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
+            {"treasurer", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
+            {"president", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
+            {"vice_president", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
+            {"secretary", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
+            {"members_at_large", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
+            {"member_at_large", new Tuple<CmdSource, bool>(CmdSource.EC, false) },
             {"church", new Tuple<CmdSource, bool>(CmdSource.CHURCH, false) },
             {"churches", new Tuple<CmdSource, bool>(CmdSource.CHURCH, true) },
             {"garbage", new Tuple<CmdSource, bool>(CmdSource.TRASH, false) },
@@ -509,8 +521,15 @@ namespace CStat.Common
                            .Replace("'s", "s")
                            .Replace("young adults", "young adult")
                            .Replace("yar", "young adult retreat")
+
                            .Replace("sop-", "sop~")
+                           .Replace("tax-exempt", "tax_exempt")
+                           .Replace("ST-119.1", "ST_119.1")
+                           .Replace("by-laws", "by_laws")
+                           .Replace("vice-president", "vice_president")
+
                            .Replace("-", "")
+
                            .Replace("microsoft word", "microsoft_word")
                            .Replace("ms word", "microsoft_word")
                            .Replace("word doc", "word_doc")
@@ -585,8 +604,13 @@ namespace CStat.Common
                            .Replace("tax exempt", "tax-exempt")
                            .Replace("tax exemption", "tax-exempt")
                            .Replace("we need", "we_need")
-                           .Replace("camp rules", "camp_rules");
-           
+                           .Replace("camp rules", "camp_rules")
+                           .Replace("executive committee", "executive_committee")
+                           .Replace("executive board", "executive_board")
+                           .Replace("vice president", "vice_president")
+                           .Replace("members at large", "members_at_large")
+                           .Replace("member at large", "member_at_large");
+
             return new List<string>(cmdStr.Split(new char[] { ' ', '\n', ',', ';' })).Select(w => w.Trim()).ToList();
         }
 
@@ -607,16 +631,16 @@ namespace CStat.Common
                     if (word.EndsWith("?"))
                     {
                         _isQuestion = true;
-                        word = word.Replace("?", "");
+                        rawWords[i] = word = word.Replace("?", "");
                     }
                     if (word.EndsWith("."))
                     {
-                        word = word.Replace(".", "");
+                        rawWords[i] = word = word.Replace(".", "");
                     }
                     if (word.EndsWith("!"))
                     {
                         _isUrgent = true;
-                        word = word.Replace("!", "");
+                        rawWords[i] = word = word.Replace("!", "");
                     }
                 }
 
@@ -711,6 +735,9 @@ namespace CStat.Common
             if (_hasMy && !_curUser.pid.HasValue)
                 return false; // My with no person id;
 
+            stWords.Clear();
+            stWords.AddRange(words);
+
             return true;
         }
 
@@ -737,6 +764,16 @@ namespace CStat.Common
 
             return ( ((words[0] == "email") && ((words.Count == 1) || (words[1] != "of"))) ||
                      ((words.Count > 2) && (words[0] == "send" && words[1] == "email")));
+        }
+
+        private static bool Has(List<string> words, string target)
+        {
+            foreach (var w in words)
+            {
+                if (string.Equals(w, target, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
         }
 
         private string SrcTitle (CmdSource cs)
@@ -1818,10 +1855,23 @@ namespace CStat.Common
             }
             else if (_cmdSrc == CmdSource.EC)
             {
+                long ECRoles; 
+                if (Has(words, "vice_president"))
+                   ECRoles = (long)Person.TitleRoles.Vice_Pres;
+                else if (Has(words, "president"))
+                    ECRoles = (long)Person.TitleRoles.President;
+                else if (Has(words, "treasurer"))
+                    ECRoles = (long)Person.TitleRoles.Treasurer;
+                else if (Has(words, "secretary"))
+                    ECRoles = (long)Person.TitleRoles.Secretary;
+                else if (Has(words, "member_at_large") || Has(words, "members_at_large"))
+                    ECRoles = (long)Person.TitleRoles.Memb_at_Lg;
+                else
+                    ECRoles = (long)(Person.TitleRoles.President | Person.TitleRoles.Treasurer | Person.TitleRoles.Secretary | Person.TitleRoles.Vice_Pres | Person.TitleRoles.Memb_at_Lg);
+
                 sshFileBody = "CCA_Exec_Com";
                 //President = 0x800, Treasurer = 0x1000, Secretary = 0x2000, Vice_Pres = 0x4000, Memb_at_Lg = 0x8000
                 EMailTitle = "CCA Executive Committee";
-                long ECRoles = (long)(Person.TitleRoles.President | Person.TitleRoles.Treasurer | Person.TitleRoles.Secretary | Person.TitleRoles.Vice_Pres | Person.TitleRoles.Memb_at_Lg);
                 people = _context.Person.Where(p => p.Roles.HasValue && (p.Roles.Value & ECRoles) != 0).Include(p => p.Address).Include(p => p.Church).ToList();
             }
 

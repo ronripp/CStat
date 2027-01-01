@@ -12,6 +12,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using static CStat.Common.PtzCamera;
@@ -338,6 +339,63 @@ namespace CStat.Common
             {"contact", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
             {"contacts", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
             {"campers", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
+
+            {"carpentry", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"plumbing", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"roofing", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+
+            {"cook", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"cooks", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
+
+            {"nurse", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"nurses", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
+
+            {"carpenter", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"carpenters", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
+
+            {"plumber", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"plumbers", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
+
+            {"roofer", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"roofers", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
+
+            {"swat", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+			
+            {"manager", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"managers", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
+
+            {"painter", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"painters", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+
+            {"minister", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"ministers", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
+
+            {"pastor", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"pastors", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
+
+            {"dean", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"deans", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+
+            {"accountant", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"accountants", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+
+            {"electrician", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"electricians", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
+
+            {"counselor", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"counselors", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+
+            {"worship", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+
+            {"worker", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"workers", new Tuple<CmdSource, bool>(CmdSource.PERSON, true) },
+
+            {"mason", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"masons", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+
+            {"construction", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"septic", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
+            {"donor", new Tuple<CmdSource, bool>(CmdSource.PERSON, false) },
 
             {"kitchen_supply", new Tuple<CmdSource, bool>(CmdSource.FOOD, false) },
             {"grocery", new Tuple<CmdSource, bool>(CmdSource.FOOD, false) },
@@ -1844,6 +1902,7 @@ namespace CStat.Common
             bool EMailOnly, MailingOnly, PhoneOnly;
             EMailOnly = MailingOnly = PhoneOnly = false;
             string sshFileBody = "ContactList";
+            bool tryBiz = false;
 
             string EMailTitle = "Requested Contact Info";
 
@@ -1873,6 +1932,66 @@ namespace CStat.Common
                 //President = 0x800, Treasurer = 0x1000, Secretary = 0x2000, Vice_Pres = 0x4000, Memb_at_Lg = 0x8000
                 EMailTitle = "CCA Executive Committee";
                 people = _context.Person.Where(p => p.Roles.HasValue && (p.Roles.Value & ECRoles) != 0).Include(p => p.Address).Include(p => p.Church).ToList();
+            }
+
+            if ((people == null) && (_cmdSrc == CmdSource.PERSON))
+            {
+                if (Has(words, "carpentry") || Has(words, "carpenter") || Has(words, "carpenters"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Carpentry) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "cook") || Has(words, "cooks"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Cook) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "nurse") || Has(words, "nurses"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Nurse) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "carpentry") || Has(words, "carpenter") || Has(words, "carpenters"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Carpentry) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "plumbing") || Has(words, "plumber") || Has(words, "plumbers"))
+                {
+                    tryBiz = true;
+                    this._cmdDescList.Insert(0, "water");
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Plumbing) != 0).Include(p => p.Address).ToList();
+                }
+                else if (Has(words, "roofing") || Has(words, "roofer") || Has(words, "roofers"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Roofing) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "swat"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.SWAT) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "manager") || Has(words, "managers"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Manager) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "painter") || Has(words, "painters"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Painter) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "minister") || Has(words, "ministers") || Has(words, "pastor") || Has(words, "pastors"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Minister) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "dean") || Has(words, "deans"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Dean) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "accountant") || Has(words, "accountants") || Has(words, "accounting"))
+                {
+                    tryBiz = true;
+                    this._cmdDescList.Insert(0, "accounting");
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Accountant) != 0).Include(p => p.Address).ToList();
+                }
+                else if (Has(words, "electrician") || Has(words, "electricians"))
+                {
+                    tryBiz = true;
+                    this._cmdDescList.Insert(0, "electrician");
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Electricn) != 0).Include(p => p.Address).ToList();
+                }
+                else if (Has(words, "counselor") || Has(words, "counselors"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Counselor) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "worship"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Worship) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "worker") || Has(words, "workers"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Worker) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "mason") || Has(words, "masons"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Mason) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "construction"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Constructn) != 0).Include(p => p.Address).ToList();
+                else if (Has(words, "septic"))
+                {
+                    tryBiz = true;
+                    this._cmdDescList.Insert(0, "septic");
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Septic) != 0).Include(p => p.Address).ToList();
+                }
+                else if (Has(words, "donor") || Has(words, "donors"))
+                    people = _context.Person.Where(p => (p.SkillSets & (long)Person.eSkills.Donor) != 0).Include(p => p.Address).ToList();
             }
 
             if (people == null)
@@ -2147,6 +2266,12 @@ namespace CStat.Common
                         }
                     }
                 }
+            }
+
+            if (tryBiz)
+            {
+                string bizRes = HandleBiz(words);
+                return !string.IsNullOrEmpty(bizRes) ? bizRes + "\n---\n" + result.Trim() : result.Trim();
             }
             return result.Trim();
         }

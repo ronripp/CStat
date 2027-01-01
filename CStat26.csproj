@@ -74,6 +74,9 @@
 
   <ItemGroup>
     <Content Remove="CStat.json" />
+    <Content Update="wwwroot\Identity\lib\bootstrap\LICENSE">
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

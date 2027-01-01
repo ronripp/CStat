@@ -631,16 +631,16 @@ namespace CStat.Common
                     if (word.EndsWith("?"))
                     {
                         _isQuestion = true;
-                        rawWords[i] = word = word.Replace("?", "");
+                        word = word.Replace("?", "");
                     }
                     if (word.EndsWith("."))
                     {
-                        rawWords[i] = word = word.Replace(".", "");
+                        word = word.Replace(".", "");
                     }
                     if (word.EndsWith("!"))
                     {
                         _isUrgent = true;
-                        rawWords[i] = word = word.Replace("!", "");
+                        word = word.Replace("!", "");
                     }
                 }
 

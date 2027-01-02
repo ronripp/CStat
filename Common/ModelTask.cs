@@ -29,27 +29,15 @@ namespace CStat.Models
         public static int RemoveActiveChildTasks(CStat.Models.CStatContext context, int parentTaskId)
         {
             // Delete only those task that are unabiguously not done
-            int NumDeleted = 0;
             var oldTasks = context.Task.AsNoTracking().Where(t => t.ParentTaskId.HasValue &&
                                                              (t.ParentTaskId.Value == parentTaskId) && !t.ActualDoneDate.HasValue &&
-                                                             ((t.Status & (int)Task.eTaskStatus.Completed) == 0));
-            if (oldTasks != null)
-            {
-                foreach (var t in oldTasks)
-                {
-                    try
-                    {
-                        context.Task.Remove(t);
-                        context.SaveChangesAsync();
-                        ++NumDeleted;
-                    }
-                    catch
-                    {
-                        // TBD : log these errors
-                    }
-                }
-            }
-            return NumDeleted;
+                                                             ((t.Status & (int)Task.eTaskStatus.Completed) == 0)).ToList();
+            if (oldTasks.Count == 0)
+                return 0;
+
+            context.Task.RemoveRange(oldTasks);
+            context.SaveChanges();
+            return oldTasks.Count;
         }
 
         public static FullTask GetFullTask(CStat.Models.CStatContext context, IWebHostEnvironment hostEnv, int tid)
